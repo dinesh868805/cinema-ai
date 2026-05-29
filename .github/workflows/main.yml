@@ -27,10 +27,14 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install Dependencies
+      - name: Clean Install
         run: |
+          rm -rf node_modules package-lock.json
           npm install
-          chmod +x node_modules/.bin/vite
+        working-directory: frontend
+
+      - name: Install Rollup Linux Dependency
+        run: npm install @rollup/rollup-linux-x64-gnu --save-dev
         working-directory: frontend
 
       - name: Build Project
@@ -43,13 +47,13 @@ jobs:
           path: frontend/dist
 
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
     needs: build
 
     runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Deploy to GitHub Pages
